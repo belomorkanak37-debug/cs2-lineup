@@ -26,7 +26,8 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return
-  const path = request.url.slice(scope.length).split('?')[0] || 'index.html'
+  // A navigation to /#throw-id still needs the cached index, including on offline reload.
+  const path = request.url.slice(scope.length).split(/[?#]/, 1)[0] || 'index.html'
   if (shell.includes(path)) {
     event.respondWith(caches.open(current).then(async cache =>
       await cache.match(absolute(path)) || fetch(request)))
